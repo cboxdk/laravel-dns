@@ -1,0 +1,56 @@
+{
+    "name": "cboxdk/laravel-dns",
+    "description": "Laravel integration for cboxdk/dns — authoritative DNS lookups, domain-ownership verification, DNSSEC validation, and intoDNS/MxToolbox-style diagnostics via a facade, Artisan commands, and validation rules.",
+    "keywords": ["laravel", "dns", "domain-verification", "dnssec", "dns-diagnostics", "propagation", "spf", "dmarc", "validation-rule"],
+    "homepage": "https://github.com/cboxdk/laravel-dns",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        { "name": "Sylvester Damgaard", "email": "sn@cbox.dk", "role": "Developer" }
+    ],
+    "require": {
+        "php": "^8.4",
+        "cboxdk/dns": "^0.1",
+        "illuminate/console": "^12.0 || ^13.0",
+        "illuminate/contracts": "^12.0 || ^13.0",
+        "illuminate/support": "^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "pestphp/pest": "^3.5 || ^4.0",
+        "pestphp/pest-plugin-laravel": "^3.0 || ^4.0"
+    },
+    "bin": [
+        "bin/check-licenses.php",
+        "bin/generate-sbom.php"
+    ],
+    "autoload": {
+        "psr-4": { "Cbox\\LaravelDns\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Cbox\\LaravelDns\\Tests\\": "tests/" }
+    },
+    "scripts": {
+        "lint": "pint --test",
+        "analyse": "phpstan analyse --no-progress --memory-limit=1G",
+        "test": "pest",
+        "license-check": "@php bin/check-licenses.php",
+        "sbom": "@php bin/generate-sbom.php",
+        "qa": ["@lint", "@analyse", "@test", "@license-check", "@composer audit"]
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["Cbox\\LaravelDns\\LaravelDnsServiceProvider"],
+            "aliases": { "Dns": "Cbox\\LaravelDns\\Facades\\Dns" }
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    }
+}
