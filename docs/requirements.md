@@ -12,7 +12,7 @@ These are the constraints declared in `composer.json` and enforced by Composer.
 |-------------|---------|
 | PHP | `^8.4` (developed and tested on 8.4 and 8.5) |
 | Laravel (`illuminate/*`) | `^12.0 \|\| ^13.0` |
-| DNS engine (`cboxdk/dns`) | `^0.1` |
+| DNS engine (`cboxdk/dns`) | `^1.0` |
 | `spatie/laravel-package-tools` | `^1.16` |
 
 No PHP extensions beyond the Laravel defaults are required — the socket transport

@@ -5,6 +5,19 @@ All notable changes to `cboxdk/laravel-dns` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-09-02
+
+Stable release, alongside `cboxdk/dns` v1.0.0.
+
+### Changed
+
+- Requires `cboxdk/dns` `^1.0`. The engine's API is now under semantic
+  versioning, so this package no longer has to track 0.x minors that Composer's
+  caret treats as breaking.
+- The public API is covered by semantic versioning. Breaking changes require a
+  2.0.0, so consumers can depend on `^1.0`.
+- Regenerated `sbom.json` against current dependency versions.
+
 ## [0.1.0] - 2026-07-15
 
 ### Added
