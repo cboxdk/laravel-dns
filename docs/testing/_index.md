@@ -11,3 +11,5 @@ DNS behaviour with zero network I/O.
 
 - [Fake resolver](fake-resolver.md) — the `InteractsWithDns` trait, stubbing
   records, and asserting queries.
+- [Fake Domain Connect](fake-domain-connect.md) — `fakeDomainConnect()` and
+  `fakeSigner()` for the Domain Connect flow.

@@ -5,6 +5,19 @@ All notable changes to `cboxdk/laravel-dns` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `dns.domain_connect` config block (`provider_id`, `private_key`, `key_host`, `http_timeout`) with matching `DNS_DOMAIN_CONNECT_*` env vars.
+- Container bindings for the Domain Connect `Transport`, `Signer`, `ZoneLocator`, `Discoverer`, `SyncUrlBuilder`, and `DomainConnect` front door, and the `DomainConnect` facade.
+- Artisan commands: `dns:domain-connect:discover`, `dns:domain-connect:keys`, and `dns:domain-connect:url`.
+- `fakeDomainConnect()` and `fakeSigner()` on the `InteractsWithDns` testing trait.
+
+### Changed
+
+- Requires `cboxdk/dns` `^1.1`, which ships the Domain Connect module.
+
 ## [1.0.0] - 2026-09-02
 
 Stable release, alongside `cboxdk/dns` v1.0.0.
