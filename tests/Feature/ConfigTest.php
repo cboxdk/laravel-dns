@@ -20,3 +20,10 @@ it('restores newlines in a private key given with \n escapes', function (): void
     expect(DomainConnectConfig::fromConfig()->privateKey)
         ->toBe("-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----");
 });
+
+it('still constructs DnsConfig without the domain connect block', function (): void {
+    $config = new DnsConfig('socket', '1.1.1.1', 3.0, 'https://dns.google/resolve', '_cbox-challenge', false);
+
+    expect($config->domainConnect->keyHost)->toBe('_dcpubkeyv1')
+        ->and($config->domainConnect->canSign())->toBeFalse();
+});

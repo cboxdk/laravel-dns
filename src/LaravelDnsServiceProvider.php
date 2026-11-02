@@ -76,9 +76,10 @@ final class LaravelDnsServiceProvider extends ServiceProvider
         // Without a key, discovery and checks still work; only signing refuses.
         $this->app->singleton(Signer::class, function (Application $app): Signer {
             $config = $app->make(DnsConfig::class)->domainConnect;
+            $privateKey = $config->privateKey;
 
-            return $config->privateKey !== null
-                ? new OpenSslRs256Signer($config->privateKey)
+            return $config->canSign() && $privateKey !== null
+                ? new OpenSslRs256Signer($privateKey)
                 : new RefusingSigner;
         });
 

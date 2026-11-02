@@ -22,7 +22,7 @@ class DomainConnectUrlCommand extends Command
 
     protected $description = 'Build a signed Domain Connect synchronous apply URL';
 
-    public function handle(DomainConnect $domainConnect): int
+    public function handle(): int
     {
         /** @var string $templatePath */
         $templatePath = $this->argument('template');
@@ -56,7 +56,7 @@ class DomainConnectUrlCommand extends Command
             $variables[$pair[0]] = $pair[1];
         }
 
-        $json = is_file($templatePath) ? file_get_contents($templatePath) : false;
+        $json = is_file($templatePath) && is_readable($templatePath) ? file_get_contents($templatePath) : false;
 
         if ($json === false) {
             $this->components->error("Cannot read the template file [{$templatePath}].");
@@ -65,6 +65,8 @@ class DomainConnectUrlCommand extends Command
         }
 
         try {
+            // Resolved here, not injected, so a rejected signing key is an error line.
+            $domainConnect = $this->laravel->make(DomainConnect::class);
             $template = Template::fromJson($json);
             $discovery = $domainConnect->discover($name, $template);
 

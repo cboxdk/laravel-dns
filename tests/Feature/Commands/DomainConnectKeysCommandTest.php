@@ -66,3 +66,12 @@ it('exits 1 when --verify is given without --domain', function (): void {
         ->expectsOutputToContain('--domain')
         ->assertExitCode(1);
 });
+
+it('exits 1 from keys when the key is too short for the signer', function (): void {
+    config()->set('dns.domain_connect.private_key', domainConnectFixture('test-rsa-1024.pem'));
+
+    $this->artisan('dns:domain-connect:keys')
+        ->expectsOutputToContain('at least 2048 bits')
+        ->doesntExpectOutputToContain('p=1,a=RS256')
+        ->assertExitCode(1);
+});

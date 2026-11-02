@@ -6,8 +6,8 @@ namespace Cbox\LaravelDns\Commands;
 
 use Cbox\Dns\DomainConnect\DomainConnect;
 use Cbox\Dns\DomainConnect\Template;
-use Cbox\Dns\Exceptions\DnsException;
 use Illuminate\Console\Command;
+use RuntimeException;
 
 class DomainConnectDiscoverCommand extends Command
 {
@@ -15,7 +15,7 @@ class DomainConnectDiscoverCommand extends Command
 
     protected $description = 'Discover whether a domain\'s DNS provider speaks Domain Connect';
 
-    public function handle(DomainConnect $domainConnect): int
+    public function handle(): int
     {
         /** @var string $name */
         $name = $this->argument('name');
@@ -27,7 +27,7 @@ class DomainConnectDiscoverCommand extends Command
             $template = null;
 
             if ($templatePath !== null) {
-                $json = is_file($templatePath) ? file_get_contents($templatePath) : false;
+                $json = is_file($templatePath) && is_readable($templatePath) ? file_get_contents($templatePath) : false;
 
                 if ($json === false) {
                     $this->components->error("Cannot read the template file [{$templatePath}].");
@@ -38,8 +38,9 @@ class DomainConnectDiscoverCommand extends Command
                 $template = Template::fromJson($json);
             }
 
-            $discovery = $domainConnect->discover($name, $template);
-        } catch (DnsException $e) {
+            // Resolved here, not injected, so a rejected signing key is an error line.
+            $discovery = $this->laravel->make(DomainConnect::class)->discover($name, $template);
+        } catch (RuntimeException $e) {
             $this->components->error($e->getMessage());
 
             return self::FAILURE;

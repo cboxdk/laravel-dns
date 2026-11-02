@@ -42,3 +42,19 @@ it('shares one FakeResolver and FakeTransport when fakeDomainConnect() is called
     expect(app(Resolver::class))->toBe($resolver)->toBe($this->fakeDns())
         ->and($this->fakeDomainConnect())->toBe($transport)->toBe(app(Transport::class));
 });
+
+it('replaces a facade instance resolved before fakeDomainConnect()', function (): void {
+    DomainConnect::outcome([]);
+    $real = DomainConnect::getFacadeRoot();
+
+    $this->stubZone('acme.example', ['ns1.acme.example' => '192.0.2.1']);
+    $this->fakeDns()->stubRecords('acme.example', RecordType::SOA, [new DnsRecord(RecordType::SOA, 'acme.example', 'ns1. host. 1 1 1 1 1')])
+        ->stub('_domainconnect.acme.example', RecordType::TXT, ['dc.example'])->stub('dc.example', RecordType::A, ['203.0.113.1']);
+    $this->fakeDomainConnect()
+        ->stub('https://dc.example/v2/acme.example/settings', 200, ['providerId' => 'p', 'providerName' => 'P', 'urlSyncUX' => 'https://dc.example', 'urlAPI' => 'https://dc.example/api']);
+
+    DomainConnect::discover('acme.example');
+
+    expect(DomainConnect::getFacadeRoot())->not->toBe($real)
+        ->and(app(Transport::class)->requests())->toContain('https://dc.example/v2/acme.example/settings');
+});

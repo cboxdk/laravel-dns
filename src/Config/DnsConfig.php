@@ -19,7 +19,7 @@ readonly class DnsConfig
         public string $dohEndpoint,
         public string $challengePrefix,
         public bool $allowNonPublicNameservers,
-        public DomainConnectConfig $domainConnect,
+        public DomainConnectConfig $domainConnect = new DomainConnectConfig(null, null, '_dcpubkeyv1', 5.0),
     ) {}
 
     public static function fromConfig(): self

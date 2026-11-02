@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Cbox\Dns\Enums\RecordType;
 use Cbox\Dns\ValueObjects\DnsRecord;
+use Cbox\LaravelDns\Config\DnsConfig;
 
 beforeEach(function (): void {
     $this->stubZone('acme.example', ['ns1.acme.example' => '192.0.2.1']);
@@ -43,5 +44,14 @@ it('prints the error and exits 1 when discovery is refused', function (): void {
 
     $this->artisan('dns:domain-connect:discover', ['name' => 'acme.example'])
         ->expectsOutputToContain('scheme other than https')
+        ->assertExitCode(1);
+});
+
+it('prints an error line and exits 1 when the configured signing key is rejected', function (): void {
+    config()->set('dns.domain_connect.private_key', domainConnectFixture('test-ec.pem'));
+    app()->forgetInstance(DnsConfig::class);
+
+    $this->artisan('dns:domain-connect:discover', ['name' => 'acme.example'])
+        ->expectsOutputToContain('RSA')
         ->assertExitCode(1);
 });

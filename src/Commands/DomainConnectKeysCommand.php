@@ -6,10 +6,12 @@ namespace Cbox\LaravelDns\Commands;
 
 use Cbox\Dns\Dns;
 use Cbox\Dns\DomainConnect\PublicKeyRecords;
+use Cbox\Dns\DomainConnect\Signers\OpenSslRs256Signer;
 use Cbox\Dns\Enums\RecordType;
 use Cbox\Dns\Exceptions\DnsException;
 use Cbox\LaravelDns\Config\DnsConfig;
 use Illuminate\Console\Command;
+use RuntimeException;
 
 class DomainConnectKeysCommand extends Command
 {
@@ -25,6 +27,16 @@ class DomainConnectKeysCommand extends Command
 
         if (! $config->domainConnect->canSign() || $privateKey === null) {
             $this->components->error('No signing key configured: set DNS_DOMAIN_CONNECT_PRIVATE_KEY.');
+
+            return self::FAILURE;
+        }
+
+        // Hold the key to the signer's own rules (RSA, minimum size), so we never
+        // print records for a key that could not sign an apply URL.
+        try {
+            new OpenSslRs256Signer($privateKey);
+        } catch (RuntimeException $e) {
+            $this->components->error($e->getMessage());
 
             return self::FAILURE;
         }
@@ -65,7 +77,14 @@ class DomainConnectKeysCommand extends Command
         }
 
         $host = "{$config->domainConnect->keyHost}.{$domain}";
-        $live = $dns->lookup($host, RecordType::TXT)->values();
+
+        try {
+            $live = $dns->lookup($host, RecordType::TXT)->values();
+        } catch (DnsException $e) {
+            $this->components->error($e->getMessage());
+
+            return self::FAILURE;
+        }
 
         $this->components->twoColumnDetail('Key host', "<fg=cyan>{$host}</>");
         $this->components->twoColumnDetail('Live records', (string) count($live));
