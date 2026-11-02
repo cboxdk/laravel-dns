@@ -19,6 +19,7 @@ readonly class DnsConfig
         public string $dohEndpoint,
         public string $challengePrefix,
         public bool $allowNonPublicNameservers,
+        public DomainConnectConfig $domainConnect = new DomainConnectConfig(null, null, '_dcpubkeyv1', 5.0),
     ) {}
 
     public static function fromConfig(): self
@@ -30,6 +31,7 @@ readonly class DnsConfig
             dohEndpoint: self::string('dns.doh_endpoint', 'https://dns.google/resolve'),
             challengePrefix: self::string('dns.challenge_prefix', '_cbox-challenge'),
             allowNonPublicNameservers: (bool) config('dns.allow_non_public_nameservers', false),
+            domainConnect: DomainConnectConfig::fromConfig(),
         );
     }
 

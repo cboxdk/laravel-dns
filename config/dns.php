@@ -94,4 +94,30 @@ return [
 
     'allow_non_public_nameservers' => (bool) env('DNS_ALLOW_NON_PUBLIC_NAMESERVERS', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Domain Connect
+    |--------------------------------------------------------------------------
+    |
+    | Settings for acting as a Domain Connect service provider.
+    |
+    |   provider_id  — your registered Domain Connect provider id. Leave empty
+    |                  to disable features that need one.
+    |   private_key  — PEM private key used to sign apply URLs. Env files cannot
+    |                  hold multi-line values, so write newlines as literal "\n".
+    |                  Leave empty to run without signing.
+    |   key_host     — the label under which the matching public key is
+    |                  published in DNS (TXT at "<key_host>.<your domain>").
+    |   http_timeout — timeout in seconds for Domain Connect discovery and
+    |                  settings requests.
+    |
+    */
+
+    'domain_connect' => [
+        'provider_id' => env('DNS_DOMAIN_CONNECT_PROVIDER_ID'),
+        'private_key' => env('DNS_DOMAIN_CONNECT_PRIVATE_KEY'),
+        'key_host' => env('DNS_DOMAIN_CONNECT_KEY_HOST', '_dcpubkeyv1'),
+        'http_timeout' => (float) env('DNS_DOMAIN_CONNECT_TIMEOUT', 5.0),
+    ],
+
 ];

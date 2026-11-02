@@ -117,6 +117,26 @@ Dns::lookup('example.com', RecordType::MX)->values(); // ['mail.example.com']
 `fakeDns()` swaps the container's resolver and `Dns` bindings for an in-memory
 fake, so the facade, commands, and validation rules all resolve stubbed records.
 
+## Domain Connect
+
+Ask a customer's DNS provider to add your records through the open
+[Domain Connect](https://www.domainconnect.org/) standard. Set
+`DNS_DOMAIN_CONNECT_PROVIDER_ID` and `DNS_DOMAIN_CONNECT_PRIVATE_KEY`, then:
+
+```php
+use Cbox\LaravelDns\Facades\DomainConnect;
+
+$discovery = DomainConnect::discover('acme.example', $template);
+
+if ($discovery->isAvailable() && $discovery->settings !== null) {
+    $url = DomainConnect::applyUrl($request, $discovery->settings); // redirect the customer here
+}
+```
+
+The package wires the module and ships three `dns:domain-connect:*` commands; the
+callback route and `state` validation stay in your app. See
+[`docs/domain-connect`](docs/domain-connect/_index.md).
+
 ## Requirements
 
 - PHP 8.4+

@@ -14,6 +14,13 @@ description: Every config/dns.php key, its env var, default, and effect.
 | `doh_endpoint` | `DNS_DOH_ENDPOINT` | `https://dns.google/resolve` | JSON DoH endpoint used when `resolver=doh`. Cloudflare: `https://cloudflare-dns.com/dns-query`. |
 | `challenge_prefix` | `DNS_CHALLENGE_PREFIX` | `_cbox-challenge` | Label prefixed to a domain for ownership-verification TXT records. |
 | `allow_non_public_nameservers` | `DNS_ALLOW_NON_PUBLIC_NAMESERVERS` | `false` | Lifts the SSRF filter on authoritative reads. |
+| `domain_connect.provider_id` | `DNS_DOMAIN_CONNECT_PROVIDER_ID` | `null` | Your Domain Connect service-provider id. `applyUrl()` refuses unless it is set and equals the template's `providerId`. |
+| `domain_connect.private_key` | `DNS_DOMAIN_CONNECT_PRIVATE_KEY` | `null` | PEM private key (RSA, 2048 bits or more) that signs apply URLs. Literal `\n` sequences are unescaped, so a one-line env value works. |
+| `domain_connect.key_host` | `DNS_DOMAIN_CONNECT_KEY_HOST` | `_dcpubkeyv1` | Label under the `syncPubKeyDomain` where the public key is published. |
+| `domain_connect.http_timeout` | `DNS_DOMAIN_CONNECT_TIMEOUT` | `5.0` | Timeout in seconds for discovery HTTPS requests. |
+
+See [Domain Connect](../domain-connect/_index.md) for what an absent or invalid key
+does.
 
 ## Transports
 

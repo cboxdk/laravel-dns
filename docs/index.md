@@ -24,12 +24,15 @@ DNSSEC chain validation. This package owns only the **Laravel wiring**:
 - A **facade** (`Dns`) proxying the front door.
 - Thin **Artisan commands** that render the core's results.
 - **Validation rules** for form-driven DNS checks.
+- **Domain Connect** wiring: a config block, container bindings, a facade, and
+  three commands for the `cboxdk/dns` Domain Connect module.
 - A **testing trait** that swaps in an in-memory fake resolver.
 
 ## Sections
 
 - [Getting started](getting-started/_index.md) — installation and first lookup.
 - [Usage](usage/_index.md) — the facade, commands, and validation rules.
+- [Domain Connect](domain-connect/_index.md) — config, facade, and the app-side flow.
 - [Configuration](configuration/_index.md) — every config key.
 - [Testing](testing/_index.md) — the `InteractsWithDns` trait and fake resolver.
 

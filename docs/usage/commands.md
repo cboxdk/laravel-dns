@@ -1,7 +1,7 @@
 ---
 title: Artisan commands
 weight: 22
-description: dns:lookup, dns:verify, dns:diagnose, dns:propagation, and dns:dnssec.
+description: dns:lookup, dns:verify, dns:diagnose, dns:propagation, dns:dnssec, and the dns:domain-connect discover, keys, and url commands.
 ---
 
 # Artisan commands
@@ -58,3 +58,40 @@ php artisan dns:dnssec {domain}
 Validates the DNSSEC chain from the root down and prints the state
 (`SECURE` / `INSECURE` / `BOGUS`) with the reason. Only `BOGUS` exits `1` —
 `INSECURE` is a legitimate, authenticated "this zone is unsigned".
+
+## `dns:domain-connect:discover`
+
+```bash
+php artisan dns:domain-connect:discover {name} {--template=}
+```
+
+Discovers whether the domain's DNS provider speaks Domain Connect. Prints the
+zone, host, provider name, sync URL, API URL, and `Supported` (`yes` / `no` /
+`unknown`). `--template` is a path to a template JSON; with it, template support is
+checked. Exits `0` when the synchronous flow is available, `1` when it is not, the
+template file cannot be read, or discovery fails.
+
+## `dns:domain-connect:keys`
+
+```bash
+php artisan dns:domain-connect:keys {--verify} {--domain=}
+```
+
+Prints the public-key TXT record values for the configured
+`DNS_DOMAIN_CONNECT_PRIVATE_KEY`, one per line. With `--verify` and `--domain` (the
+`syncPubKeyDomain`), reads the live TXT at `<key_host>.<domain>` and prints the key
+host, the number of live records, and `MATCH` or `MISMATCH`. Exits `0` on print or
+`MATCH`; `1` when no key is configured or readable, when `--verify` has no
+`--domain`, or on `MISMATCH`.
+
+## `dns:domain-connect:url`
+
+```bash
+php artisan dns:domain-connect:url {template} {name} {--var=*} {--group=*} {--redirect=} {--state=}
+```
+
+Discovers `name`, then prints a signed synchronous apply URL for the template file.
+`--var` takes `name=value` and `--group` a template group id; both repeat.
+Exits `0` with the URL, `1` on a malformed `--var`, an unreadable template, a DNS
+provider without the synchronous flow, or a refusal to sign (no key, or a provider
+id that is unset or differs from the template's).
