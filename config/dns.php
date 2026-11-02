@@ -117,7 +117,7 @@ return [
         'provider_id' => env('DNS_DOMAIN_CONNECT_PROVIDER_ID'),
         'private_key' => env('DNS_DOMAIN_CONNECT_PRIVATE_KEY'),
         'key_host' => env('DNS_DOMAIN_CONNECT_KEY_HOST', '_dcpubkeyv1'),
-        'http_timeout' => (float) env('DNS_DOMAIN_CONNECT_HTTP_TIMEOUT', 5.0),
+        'http_timeout' => (float) env('DNS_DOMAIN_CONNECT_TIMEOUT', 5.0),
     ],
 
 ];
