@@ -2,40 +2,11 @@
 
 declare(strict_types=1);
 
-use Cbox\Dns\DomainConnect\ApplyRequest;
 use Cbox\Dns\DomainConnect\Contracts\Signer;
 use Cbox\Dns\DomainConnect\DomainConnect;
-use Cbox\Dns\DomainConnect\ProviderSettings;
 use Cbox\Dns\DomainConnect\Signers\OpenSslRs256Signer;
-use Cbox\Dns\DomainConnect\Template;
 use Cbox\Dns\DomainConnect\Testing\FakeSigner;
-use Cbox\Dns\DomainConnect\Zone;
 use Cbox\LaravelDns\Config\DnsConfig;
-
-function domainConnectFixture(string $name): string
-{
-    $contents = file_get_contents(__DIR__.'/../../Fixtures/domain-connect/'.$name);
-
-    if ($contents === false) {
-        throw new RuntimeException("Missing the Domain Connect fixture [{$name}].");
-    }
-
-    return $contents;
-}
-
-function engageApplyRequest(): ApplyRequest
-{
-    return new ApplyRequest(
-        Template::fromJson(domainConnectFixture('cbox.dk.engage-sending.json')),
-        Zone::of('acme.example'),
-        ['mx' => 'feedback-smtp.eu-west-1.amazonses.com', 'dkim' => 'MIGf'],
-    );
-}
-
-function cloudflareSettings(): ProviderSettings
-{
-    return new ProviderSettings('cloudflare.com', 'Cloudflare', urlSyncUX: 'https://dc.cloudflare.example');
-}
 
 it('binds a refusing signer when no key is configured', function (): void {
     expect(fn () => app(Signer::class)->sign('x'))->toThrow(RuntimeException::class, 'DNS_DOMAIN_CONNECT_PRIVATE_KEY');
