@@ -6,6 +6,14 @@ namespace Cbox\LaravelDns;
 
 use Cbox\Dns\Contracts\Resolver;
 use Cbox\Dns\Dns;
+use Cbox\Dns\DomainConnect\Contracts\Signer;
+use Cbox\Dns\DomainConnect\Contracts\Transport;
+use Cbox\Dns\DomainConnect\Discoverer;
+use Cbox\Dns\DomainConnect\DomainConnect;
+use Cbox\Dns\DomainConnect\Signers\OpenSslRs256Signer;
+use Cbox\Dns\DomainConnect\SyncUrlBuilder;
+use Cbox\Dns\DomainConnect\Transports\StreamTransport;
+use Cbox\Dns\DomainConnect\ZoneLocator;
 use Cbox\Dns\Resolvers\HttpsResolver;
 use Cbox\Dns\Resolvers\SocketResolver;
 use Cbox\LaravelDns\Commands\DnsDiagnoseCommand;
@@ -14,6 +22,8 @@ use Cbox\LaravelDns\Commands\DnsLookupCommand;
 use Cbox\LaravelDns\Commands\DnsPropagationCommand;
 use Cbox\LaravelDns\Commands\DnsVerifyCommand;
 use Cbox\LaravelDns\Config\DnsConfig;
+use Cbox\LaravelDns\DomainConnect\ConfiguredSyncUrlBuilder;
+use Cbox\LaravelDns\DomainConnect\RefusingSigner;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
@@ -44,6 +54,56 @@ final class LaravelDnsServiceProvider extends ServiceProvider
                 $app->make(Resolver::class),
                 $config->challengePrefix,
                 $config->allowNonPublicNameservers,
+            );
+        });
+
+        $this->registerDomainConnect();
+    }
+
+    /**
+     * The Domain Connect services, built from the `dns.domain_connect` block over
+     * the same resolver and SSRF posture as the DNS front door.
+     */
+    private function registerDomainConnect(): void
+    {
+        $this->app->singleton(Transport::class, function (Application $app): Transport {
+            return new StreamTransport($app->make(DnsConfig::class)->domainConnect->httpTimeout);
+        });
+
+        // Without a key, discovery and checks still work; only signing refuses.
+        $this->app->singleton(Signer::class, function (Application $app): Signer {
+            $config = $app->make(DnsConfig::class)->domainConnect;
+
+            return $config->privateKey !== null
+                ? new OpenSslRs256Signer($config->privateKey)
+                : new RefusingSigner;
+        });
+
+        $this->app->singleton(ZoneLocator::class, function (Application $app): ZoneLocator {
+            return new ZoneLocator($app->make(Resolver::class));
+        });
+
+        $this->app->singleton(Discoverer::class, function (Application $app): Discoverer {
+            return new Discoverer(
+                $app->make(Resolver::class),
+                $app->make(Transport::class),
+                $app->make(ZoneLocator::class),
+                allowNonPublicHosts: $app->make(DnsConfig::class)->allowNonPublicNameservers,
+            );
+        });
+
+        // Apply URLs are only built for templates published under our own provider id.
+        $this->app->singleton(SyncUrlBuilder::class, function (Application $app): SyncUrlBuilder {
+            $config = $app->make(DnsConfig::class)->domainConnect;
+
+            return new ConfiguredSyncUrlBuilder($app->make(Signer::class), $config->keyHost, $config->providerId);
+        });
+
+        $this->app->singleton(DomainConnect::class, function (Application $app): DomainConnect {
+            return new DomainConnect(
+                $app->make(Discoverer::class),
+                $app->make(SyncUrlBuilder::class),
+                $app->make(Resolver::class),
             );
         });
     }
