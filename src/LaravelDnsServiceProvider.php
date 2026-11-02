@@ -21,6 +21,9 @@ use Cbox\LaravelDns\Commands\DnsDnssecCommand;
 use Cbox\LaravelDns\Commands\DnsLookupCommand;
 use Cbox\LaravelDns\Commands\DnsPropagationCommand;
 use Cbox\LaravelDns\Commands\DnsVerifyCommand;
+use Cbox\LaravelDns\Commands\DomainConnectDiscoverCommand;
+use Cbox\LaravelDns\Commands\DomainConnectKeysCommand;
+use Cbox\LaravelDns\Commands\DomainConnectUrlCommand;
 use Cbox\LaravelDns\Config\DnsConfig;
 use Cbox\LaravelDns\DomainConnect\ConfiguredSyncUrlBuilder;
 use Cbox\LaravelDns\DomainConnect\RefusingSigner;
@@ -121,6 +124,9 @@ final class LaravelDnsServiceProvider extends ServiceProvider
                 DnsDiagnoseCommand::class,
                 DnsPropagationCommand::class,
                 DnsDnssecCommand::class,
+                DomainConnectDiscoverCommand::class,
+                DomainConnectKeysCommand::class,
+                DomainConnectUrlCommand::class,
             ]);
         }
     }
