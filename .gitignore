@@ -2,3 +2,8 @@
 /composer.lock
 .phpunit.result.cache
 .phpunit.cache/
+/.worktrees/
+/.superpowers/
+.DS_Store
+/composer.dev.json
+/composer.dev.lock
