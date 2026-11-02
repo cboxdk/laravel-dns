@@ -19,7 +19,10 @@ This section covers only how that module is wired into a Laravel application.
   [config reference](../configuration/reference.md).
 - Container singletons for `Transport`, `Signer`, `ZoneLocator`, `Discoverer`,
   `SyncUrlBuilder`, and the `Cbox\Dns\DomainConnect\DomainConnect` front door, plus
-  the `Cbox\LaravelDns\Facades\DomainConnect` facade.
+  the `Cbox\LaravelDns\Facades\DomainConnect` facade. Use this facade (or resolve
+  the front door from the container), not `Dns::domainConnect()` from the library:
+  that builds an unconfigured instance that skips the provider-id guard, the
+  configured key host, the timeout, and the SSRF setting.
 - Three Artisan commands — `dns:domain-connect:discover`, `dns:domain-connect:keys`,
   and `dns:domain-connect:url`; see [Artisan commands](../usage/commands.md).
 - `fakeDomainConnect()` and `fakeSigner()` on the `InteractsWithDns` trait; see
@@ -46,4 +49,4 @@ scheduling the re-check are yours. [Usage](usage.md) shows the shape end to end.
 - **SSRF posture.** Discovery follows `dns.allow_non_public_nameservers`: with the
   default `false`, provider hosts on private or reserved addresses are refused.
 
-- [Usage](usage.md) — discover, store, redirect, handle the return, re-check.
+Next: [Usage](usage.md) — discover, store, redirect, handle the return, re-check.

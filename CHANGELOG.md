@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Container bindings for the Domain Connect `Transport`, `Signer`, `ZoneLocator`, `Discoverer`, `SyncUrlBuilder`, and `DomainConnect` front door, and the `DomainConnect` facade.
 - Artisan commands: `dns:domain-connect:discover`, `dns:domain-connect:keys`, and `dns:domain-connect:url`.
 - `fakeDomainConnect()` and `fakeSigner()` on the `InteractsWithDns` testing trait.
+- `DomainConnect` facade alias registered through Laravel package discovery.
+- `DnsConfig` constructor takes an optional trailing `domainConnect` parameter (a `DomainConnectConfig`); it defaults to no provider id, no key, `_dcpubkeyv1`, and a 5 second timeout, so existing `new DnsConfig(...)` calls keep working.
 
 ### Changed
 

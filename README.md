@@ -127,7 +127,10 @@ Ask a customer's DNS provider to add your records through the open
 use Cbox\LaravelDns\Facades\DomainConnect;
 
 $discovery = DomainConnect::discover('acme.example', $template);
-$url = DomainConnect::applyUrl($request, $discovery->settings); // redirect the customer here
+
+if ($discovery->isAvailable() && $discovery->settings !== null) {
+    $url = DomainConnect::applyUrl($request, $discovery->settings); // redirect the customer here
+}
 ```
 
 The package wires the module and ships three `dns:domain-connect:*` commands; the

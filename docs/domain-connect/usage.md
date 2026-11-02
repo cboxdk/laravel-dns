@@ -50,6 +50,9 @@ use Cbox\Dns\DomainConnect\Discovery;
 
 $discovery = Discovery::fromArray($domain->domain_connect);
 
+// Most hosts do not speak Domain Connect; settings is null for them.
+abort_unless($discovery->isAvailable() && $discovery->settings !== null, 422);
+
 $state = Str::random(40);
 session(['domain_connect_state' => $state]);
 
@@ -100,7 +103,10 @@ $report->passed();
 ```
 
 `check()` reads from the zone's authoritative nameservers, so it is the source of
-truth for whether the records are live.
+truth for whether the records are live. That needs the socket resolver: with
+`resolver=doh` there is no authoritative read and every record reports missing. The
+library's `check()` also does not take `dns.allow_non_public_nameservers`, so
+nameservers on private addresses are refused whatever that setting says.
 
 ## What this package does not do
 
