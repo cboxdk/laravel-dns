@@ -43,6 +43,14 @@ readonly class DnsConfig
         return strtolower($this->resolver) === 'doh';
     }
 
+    /**
+     * Whether the socket transport asks over TCP only.
+     */
+    public function usesTcp(): bool
+    {
+        return strtolower($this->resolver) === 'tcp';
+    }
+
     private static function string(string $key, string $default): string
     {
         $value = config($key, $default);

@@ -25,6 +25,18 @@ it('publishes the config file with sane zero-config defaults', function () {
         ->and(config('dns.allow_non_public_nameservers'))->toBeFalse();
 });
 
+it('asks over TCP only when the tcp transport is configured', function () {
+    config()->set('dns.resolver', 'tcp');
+
+    app()->forgetInstance(DnsConfig::class);
+    app()->forgetInstance(Resolver::class);
+
+    $resolver = app(Resolver::class);
+
+    expect($resolver)->toBeInstanceOf(SocketResolver::class)
+        ->and((new ReflectionProperty($resolver, 'tcp'))->getValue($resolver))->toBeTrue();
+});
+
 it('selects the DoH resolver when configured', function () {
     config()->set('dns.resolver', 'doh');
     config()->set('dns.doh_endpoint', HttpsResolver::CLOUDFLARE);
