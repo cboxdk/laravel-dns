@@ -36,7 +36,7 @@ against `1.1.1.1`).
 
 | Key | Env | Default | Purpose |
 |-----|-----|---------|---------|
-| `resolver` | `DNS_RESOLVER` | `socket` | Transport: `socket` (raw UDP/TCP) or `doh` (DNS-over-HTTPS JSON). |
+| `resolver` | `DNS_RESOLVER` | `socket` | Transport: `socket` (raw UDP/TCP), `tcp` (raw, TCP only) or `doh` (DNS-over-HTTPS JSON). |
 | `nameserver` | `DNS_NAMESERVER` | `1.1.1.1` | Recursive resolver for the socket transport. |
 | `timeout` | `DNS_TIMEOUT` | `3.0` | Per-query timeout, seconds. |
 | `doh_endpoint` | `DNS_DOH_ENDPOINT` | `https://dns.google/resolve` | JSON DoH endpoint when `resolver=doh`. |

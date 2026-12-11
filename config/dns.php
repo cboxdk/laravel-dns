@@ -9,13 +9,16 @@ return [
     | Resolver Transport
     |--------------------------------------------------------------------------
     |
-    | How DNS queries leave your application. Two transports ship with the
+    | How DNS queries leave your application. Three transports ship with the
     | package:
     |
     |   "socket" — the zero-dependency raw UDP/TCP resolver (default). It can
     |              target any nameserver, including a zone's own authoritative
     |              servers, which is what domain-ownership verification and
     |              propagation checks require.
+    |   "tcp"    — the same raw resolver, asking over TCP only. Use it where a
+    |              firewall drops UDP replies from port 53; it can still read
+    |              authoritative nameservers.
     |   "doh"    — DNS over HTTPS (JSON) against a public provider. Convenient
     |              where outbound UDP/53 is blocked, but it can only ask a
     |              provider's recursive resolver, so it cannot answer

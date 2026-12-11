@@ -45,7 +45,7 @@ final class LaravelDnsServiceProvider extends ServiceProvider
 
             return $config->usesDoh()
                 ? new HttpsResolver($config->dohEndpoint, timeout: $config->timeout)
-                : new SocketResolver($config->nameserver, $config->timeout);
+                : new SocketResolver($config->nameserver, $config->timeout, tcp: $config->usesTcp());
         });
 
         // The front door, built over the chosen resolver with the configured

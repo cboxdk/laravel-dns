@@ -8,7 +8,7 @@ description: Every config/dns.php key, its env var, default, and effect.
 
 | Key | Env | Default | Effect |
 |-----|-----|---------|--------|
-| `resolver` | `DNS_RESOLVER` | `socket` | Transport: `socket` (raw UDP/TCP) or `doh` (DNS-over-HTTPS JSON). |
+| `resolver` | `DNS_RESOLVER` | `socket` | Transport: `socket` (raw UDP/TCP), `tcp` (raw, TCP only) or `doh` (DNS-over-HTTPS JSON). |
 | `nameserver` | `DNS_NAMESERVER` | `1.1.1.1` | Recursive resolver the socket transport queries for ordinary lookups. |
 | `timeout` | `DNS_TIMEOUT` | `3.0` | Per-query timeout in seconds (both transports). |
 | `doh_endpoint` | `DNS_DOH_ENDPOINT` | `https://dns.google/resolve` | JSON DoH endpoint used when `resolver=doh`. Cloudflare: `https://cloudflare-dns.com/dns-query`. |
@@ -28,6 +28,10 @@ does.
 authoritative nameservers — required for `verifyDomain`, `checkPropagation`, and
 the authoritative parts of `diagnose`. Choose it unless outbound UDP/53 is
 blocked in your environment.
+
+`tcp` is the socket transport asking over TCP only. Choose it where a firewall
+drops UDP replies from port 53, so every UDP query would wait out its timeout. It
+still reads authoritative nameservers.
 
 `doh` queries a provider's recursive resolver over HTTPS. It is convenient where
 UDP/53 is unavailable, but it **cannot** answer authoritative or propagation
